@@ -23,6 +23,7 @@ import {
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { QueryApplicationDto } from './dto/query-application.dto';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto';
+import { applyLean } from '../../common/utils/query.util';
 
 @Injectable()
 export class ApplicationsService {
@@ -41,9 +42,7 @@ export class ApplicationsService {
     private readonly screeningResultsModel: Model<ScreeningResultsDocument>,
   ) {}
 
-  /**
-   * Retrieves applications with multi-faceted filtering, candidate search, and match score enrichment
-   */
+  
   async findAll(query: QueryApplicationDto) {
     const page = Math.max(1, query.page || 1);
     const limit = Math.max(1, Math.min(100, query.limit || 10));
@@ -73,7 +72,6 @@ export class ApplicationsService {
       filter.aiPipelineStatus = query.aiPipelineStatus;
     }
 
-    // Filter by candidate keyword search (name, email)
     if (query.search && query.search.trim() !== '') {
       const searchRegex = new RegExp(query.search.trim(), 'i');
       const matchingCandidates = await this.candidatesModel
@@ -96,20 +94,21 @@ export class ApplicationsService {
 
     const total = await this.applicationsModel.countDocuments(filter).exec();
 
-    const rawApps = await this.applicationsModel
-      .find(filter)
-      .populate('candidateId', 'fullName email phone currentTitle location anonymized')
-      .populate('jobId', 'title department location employmentType status')
-      .populate('cvId', 'fileName fileUrl fileSize parsedData')
-      .sort({ appliedAt: -1, createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .exec();
+    const rawApps = await applyLean(
+      this.applicationsModel
+        .find(filter)
+        .populate('candidateId', 'fullName email phone currentTitle location anonymized')
+        .populate('jobId', 'title department location employmentType status')
+        .populate('cvId', 'fileName fileUrl fileSize parsedData')
+        .sort({ appliedAt: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+    ).exec();
 
-    const appIds = rawApps.map((a) => a._id);
-    const screeningResults = await this.screeningResultsModel
-      .find({ applicationId: { $in: appIds } })
-      .exec();
+    const appIds = rawApps.map((a: any) => a._id);
+    const screeningResults = await applyLean(
+      this.screeningResultsModel.find({ applicationId: { $in: appIds } }),
+    ).exec();
 
     const items = rawApps.map((app) => {
       const scr = screeningResults.find(
@@ -352,18 +351,19 @@ export class ApplicationsService {
       filter.jobId = new Types.ObjectId(jobId);
     }
 
-    const applications = await this.applicationsModel
-      .find(filter)
-      .populate('candidateId', 'fullName email phone currentTitle anonymized')
-      .populate('jobId', 'title department')
-      .populate('cvId', 'fileName fileUrl')
-      .sort({ appliedAt: -1 })
-      .exec();
+    const applications = await applyLean(
+      this.applicationsModel
+        .find(filter)
+        .populate('candidateId', 'fullName email phone currentTitle anonymized')
+        .populate('jobId', 'title department')
+        .populate('cvId', 'fileName fileUrl')
+        .sort({ appliedAt: -1 }),
+    ).exec();
 
-    const appIds = applications.map((a) => a._id);
-    const screeningResults = await this.screeningResultsModel
-      .find({ applicationId: { $in: appIds } })
-      .exec();
+    const appIds = applications.map((a: any) => a._id);
+    const screeningResults = await applyLean(
+      this.screeningResultsModel.find({ applicationId: { $in: appIds } }),
+    ).exec();
 
     const scoreMap = new Map<string, number>();
     for (const scr of screeningResults) {

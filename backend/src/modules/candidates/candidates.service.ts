@@ -22,6 +22,7 @@ import { CreateCandidateDto } from './dto/create-candidate.dto';
 import { UpdateCandidateDto } from './dto/update-candidate.dto';
 import { QueryCandidateDto } from './dto/query-candidate.dto';
 import { UpdateCandidateStatusDto } from './dto/update-candidate-status.dto';
+import { applyLean } from '../../common/utils/query.util';
 
 @Injectable()
 export class CandidatesService {
@@ -101,22 +102,23 @@ export class CandidatesService {
     }
 
     const [candidates, total] = await Promise.all([
-      this.candidatesModel
-        .find(candidateFilter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .exec(),
+      applyLean(
+        this.candidatesModel
+          .find(candidateFilter)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit),
+      ).exec(),
       this.candidatesModel.countDocuments(candidateFilter).exec(),
     ]);
 
     // 4. Enrich each candidate with latest CV, Application status & Match score
-    const candidateIds = candidates.map((c) => c._id);
+    const candidateIds = candidates.map((c: any) => c._id);
 
     const [cvsList, appsList, screeningList] = await Promise.all([
-      this.cvsModel.find({ candidateId: { $in: candidateIds } }).sort({ createdAt: -1 }).exec(),
-      this.applicationsModel.find({ candidateId: { $in: candidateIds } }).populate('jobId', 'title department').exec(),
-      this.screeningResultsModel.find({ candidateId: { $in: candidateIds } }).exec(),
+      applyLean(this.cvsModel.find({ candidateId: { $in: candidateIds } }).sort({ createdAt: -1 })).exec(),
+      applyLean(this.applicationsModel.find({ candidateId: { $in: candidateIds } }).populate('jobId', 'title department')).exec(),
+      applyLean(this.screeningResultsModel.find({ candidateId: { $in: candidateIds } })).exec(),
     ]);
 
 
@@ -203,15 +205,15 @@ export class CandidatesService {
       throw new BadRequestException(`Mã ứng viên không hợp lệ: ${id}`);
     }
 
-    const candidate = await this.candidatesModel.findById(id).exec();
+    const candidate = await applyLean(this.candidatesModel.findById(id)).exec();
     if (!candidate) {
       throw new NotFoundException(`Không tìm thấy ứng viên với mã: ${id}`);
     }
 
     const [cvs, applications, screeningResults] = await Promise.all([
-      this.cvsModel.find({ candidateId: candidate._id }).sort({ createdAt: -1 }).exec(),
-      this.applicationsModel.find({ candidateId: candidate._id }).populate('jobId', 'title department location employmentType').sort({ createdAt: -1 }).exec(),
-      this.screeningResultsModel.find({ candidateId: candidate._id }).exec(),
+      applyLean(this.cvsModel.find({ candidateId: candidate._id }).sort({ createdAt: -1 })).exec(),
+      applyLean(this.applicationsModel.find({ candidateId: candidate._id }).populate('jobId', 'title department location employmentType').sort({ createdAt: -1 })).exec(),
+      applyLean(this.screeningResultsModel.find({ candidateId: candidate._id })).exec(),
     ]);
 
     const latestCv = cvs[0];

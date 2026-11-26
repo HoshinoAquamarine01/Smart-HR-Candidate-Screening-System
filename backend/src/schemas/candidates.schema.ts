@@ -28,3 +28,7 @@ export class Candidates {
 }
 
 export const CandidatesSchema = SchemaFactory.createForClass(Candidates);
+
+// Performance Optimization Compound Indexes
+CandidatesSchema.index({ fullName: 1, createdAt: -1 });
+CandidatesSchema.index({ email: 1 });

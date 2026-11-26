@@ -58,3 +58,8 @@ export class Applications {
 }
 
 export const ApplicationsSchema = SchemaFactory.createForClass(Applications);
+
+// Performance Optimization Compound Indexes
+ApplicationsSchema.index({ candidateId: 1, jobId: 1 });
+ApplicationsSchema.index({ jobId: 1, candidateStatus: 1 });
+ApplicationsSchema.index({ jobId: 1, appliedAt: -1 });

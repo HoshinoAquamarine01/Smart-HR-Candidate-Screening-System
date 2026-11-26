@@ -18,6 +18,7 @@ import {
 } from '../../schemas/screening_results.schema';
 import { Cvs, CvsDocument } from '../../schemas/cvs.schema';
 import { DashboardQueryDto } from './dto/dashboard-query.dto';
+import { applyLean } from '../../common/utils/query.util';
 
 export interface StageStat {
   stage: CandidateStatus;
@@ -82,10 +83,10 @@ export class AnalyticsService {
 
    
     const [applications, totalCandidates, jobs, screeningResults] = await Promise.all([
-      this.applicationsModel.find(appFilter).populate('jobId', 'title department status').exec(),
+      applyLean(this.applicationsModel.find(appFilter).populate('jobId', 'title department status')).exec(),
       this.candidatesModel.countDocuments().exec(),
-      this.jobsModel.find().select('title department status extractedCriteria').exec(),
-      this.screeningResultsModel.find(screeningFilter).exec(),
+      applyLean(this.jobsModel.find().select('title department status')).exec(),
+      applyLean(this.screeningResultsModel.find(screeningFilter)).exec(),
     ]);
 
     const totalApplications = applications.length;
@@ -238,6 +239,14 @@ export class AnalyticsService {
       .slice(0, 5);
 
   
+    // Pre-index screening score map for O(1) instant lookup (eliminating O(N x M) nested loop)
+    const screeningScoreLookup = new Map<string, number>();
+    for (const s of screeningResults) {
+      if (s.applicationId && typeof s.overallMatchScore === 'number') {
+        screeningScoreLookup.set(s.applicationId.toString(), s.overallMatchScore);
+      }
+    }
+
     const jobAppMap = new Map<string, { title: string; count: number; totalScore: number; scoreCount: number }>();
     for (const app of applications) {
       const j = app.jobId as any;
@@ -251,11 +260,9 @@ export class AnalyticsService {
         };
         existing.count++;
 
-        const scr = screeningResults.find(
-          (s) => s.applicationId?.toString() === app._id.toString(),
-        );
-        if (scr && typeof scr.overallMatchScore === 'number') {
-          existing.totalScore += scr.overallMatchScore;
+        const matchScore = screeningScoreLookup.get(app._id.toString());
+        if (typeof matchScore === 'number') {
+          existing.totalScore += matchScore;
           existing.scoreCount++;
         }
         jobAppMap.set(jId, existing);

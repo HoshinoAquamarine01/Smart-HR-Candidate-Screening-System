@@ -38,3 +38,7 @@ export class Jobs {
 }
 
 export const JobsSchema = SchemaFactory.createForClass(Jobs);
+
+// Performance Optimization Compound Indexes
+JobsSchema.index({ status: 1, createdAt: -1 });
+JobsSchema.index({ department: 1, status: 1 });

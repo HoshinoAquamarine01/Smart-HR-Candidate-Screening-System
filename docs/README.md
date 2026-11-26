@@ -33,6 +33,8 @@ Chào mừng bạn đến với trung tâm tài liệu kỹ thuật hoàn chỉn
 ## 🚀 Kế Hoạch Triển Khai Chuyên Sâu Các Module Lõi (Implementation Plans)
 
 * [🗺️ CORE_API_AND_SWAGGER_POSTMAN_PLAN.md](file:///d:/Smart-HR-Candidate-Screening-System/docs/CORE_API_AND_SWAGGER_POSTMAN_PLAN.md): **Kế hoạch hoàn thiện toàn bộ Core RESTful APIs và kiểm thử Postman / Swagger Documentation.**
+* [⚡ BACKEND_PERFORMANCE_AND_REFACTORING_PLAN.md](file:///d:/Smart-HR-Candidate-Screening-System/docs/BACKEND_PERFORMANCE_AND_REFACTORING_PLAN.md): **[KẾ HOẠCH TỐI ƯU HÓA] Đánh giá hiệu năng và refactor source code Backend trên Git kết hợp bộ tiêu chuẩn reposupport.**
+* [📊 BACKEND_PERFORMANCE_AND_REFACTORING_REPORT.md](file:///d:/Smart-HR-Candidate-Screening-System/docs/BACKEND_PERFORMANCE_AND_REFACTORING_REPORT.md): **[BÁO CÁO REFACTOR & HIỆU NĂNG] Chi tiết các file, số dòng code đã tối ưu, đối chiếu chuẩn reposupport và kết quả kiểm thử (241/241 Tests Passed)**.
 * [🚀 SWAGGER_AND_POSTMAN_GUIDE.md](file:///d:/Smart-HR-Candidate-Screening-System/docs/SWAGGER_AND_POSTMAN_GUIDE.md): **[HƯỚNG DẪN KIỂM THỬ] Hướng dẫn chi tiết sử dụng Swagger UI & Postman Collection v2.1 với Auto-token Capture (56/56 Tests Passed)**.
 * [🌐 SYSTEM_IMPLEMENTATION_SUMMARY_EN.md](file:///d:/Smart-HR-Candidate-Screening-System/docs/SYSTEM_IMPLEMENTATION_SUMMARY_EN.md): **[ENGLISH MASTER REPORT] Comprehensive Architecture, Module Engineering, REST APIs & Verification Summary (241/241 Tests Passed)**.
 * [📄 OCR_MODULE_PLAN.md](file:///d:/Smart-HR-Candidate-Screening-System/docs/OCR_MODULE_PLAN.md): Kế hoạch triển khai Module OCR trích xuất văn bản thô (Tesseract / Surya).

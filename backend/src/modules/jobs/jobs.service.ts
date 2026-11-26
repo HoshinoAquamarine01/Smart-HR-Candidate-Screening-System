@@ -22,6 +22,7 @@ import {
   LEVEL_SCORING_WEIGHT_PRESETS,
   SeniorityLevel,
 } from './interfaces/job-criteria.interface';
+import { applyLean } from '../../common/utils/query.util';
 
 @Injectable()
 export class JobsService {
@@ -154,17 +155,18 @@ export class JobsService {
     }
 
     const [items, total] = await Promise.all([
-      this.jobsModel
-        .find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .exec(),
+      applyLean(
+        this.jobsModel
+          .find(filter)
+          .sort({ createdAt: -1 })
+          .skip(skip)
+          .limit(limit),
+      ).exec(),
       this.jobsModel.countDocuments(filter).exec(),
     ]);
 
     // Attach applicant count for each job
-    const jobIds = items.map((j) => j._id);
+    const jobIds = items.map((j: any) => j._id);
     const appCounts = await this.applicationsModel.aggregate([
       { $match: { jobId: { $in: jobIds } } },
       { $group: { _id: '$jobId', count: { $sum: 1 } } },
@@ -175,8 +177,8 @@ export class JobsService {
       countMap.set(ac._id.toString(), ac.count);
     }
 
-    const enrichedItems = items.map((job) => {
-      const jobObj = job.toObject();
+    const enrichedItems = items.map((job: any) => {
+      const jobObj = job.toObject ? job.toObject() : job;
       return {
         ...jobObj,
         applicantCount: countMap.get(job._id.toString()) || 0,
@@ -200,7 +202,7 @@ export class JobsService {
       throw new BadRequestException(`ID tin tuyển dụng không hợp lệ: ${id}`);
     }
 
-    const job = await this.jobsModel.findById(id).exec();
+    const job = await applyLean(this.jobsModel.findById(id)).exec();
     if (!job) {
       throw new NotFoundException(`Không tìm thấy tin tuyển dụng với ID: ${id}`);
     }
@@ -227,7 +229,7 @@ export class JobsService {
       totalApplicants += stat.count;
     }
 
-    const jobObj = job.toObject();
+    const jobObj = (job as any).toObject ? (job as any).toObject() : job;
     return {
       ...jobObj,
       applicantStats: {
