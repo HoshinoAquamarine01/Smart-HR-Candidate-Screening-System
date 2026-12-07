@@ -1,0 +1,147 @@
+/* Smart HR Design System — Tokens & Base Reset */
+:root,
+[data-theme='dark'] {
+  --bg-canvas: #0f172a;
+  --bg-sidebar: #162032;
+  --bg-topbar: rgba(15, 23, 42, 0.9);
+  --bg-card: rgba(30, 41, 59, 0.8);
+  --bg-card-solid: #1e293b;
+  --bg-input: #162032;
+  --bg-elevated: #1e293b;
+  --bg-hover: #263449;
+  --bg-active-nav: #1e1b4b;
+
+  --border-subtle: #1e293b;
+  --border-default: #334155;
+  --border-strong: #475569;
+  --border-cyan: rgba(6, 182, 212, 0.35);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-placeholder: #6b7280;
+  --text-active-nav: #e2dfff;
+
+  --brand-primary: #4f46e5;
+  --brand-hover: #6366f1;
+  --brand-soft: #1e1b4b;
+  --brand-border: rgba(99, 102, 241, 0.4);
+
+  --ai-cyan: #06b6d4;
+  --ai-cyan-bg: rgba(6, 182, 212, 0.15);
+  --ai-cyan-border: rgba(6, 182, 212, 0.4);
+
+  --emerald: #10b981;
+  --emerald-bg: rgba(16, 185, 129, 0.15);
+  --emerald-border: rgba(16, 185, 129, 0.3);
+
+  --amber: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.15);
+  --amber-border: rgba(245, 158, 11, 0.3);
+
+  --rose: #ef4444;
+  --rose-bg: rgba(239, 68, 68, 0.15);
+  --rose-border: rgba(239, 68, 68, 0.35);
+
+  --closed-bg: #334155;
+  --closed-text: #f8fafc;
+
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.25);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg-canvas: #f8fafc;
+  --bg-sidebar: #ffffff;
+  --bg-topbar: rgba(255, 255, 255, 0.9);
+  --bg-card: #ffffff;
+  --bg-card-solid: #ffffff;
+  --bg-input: #f8fafc;
+  --bg-elevated: #f1f5f9;
+  --bg-hover: #e2e8f0;
+  --bg-active-nav: #eef2ff;
+
+  --border-subtle: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-cyan: rgba(8, 145, 178, 0.35);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-placeholder: #94a3b8;
+  --text-active-nav: #4338ca;
+
+  --brand-primary: #4f46e5;
+  --brand-hover: #4338ca;
+  --brand-soft: #eef2ff;
+  --brand-border: rgba(79, 70, 229, 0.35);
+
+  --ai-cyan: #0891b2;
+  --ai-cyan-bg: rgba(8, 145, 178, 0.12);
+  --ai-cyan-border: rgba(8, 145, 178, 0.35);
+
+  --emerald: #059669;
+  --emerald-bg: rgba(16, 185, 129, 0.12);
+  --emerald-border: rgba(16, 185, 129, 0.3);
+
+  --amber: #d97706;
+  --amber-bg: rgba(245, 158, 11, 0.14);
+  --amber-border: rgba(245, 158, 11, 0.32);
+
+  --rose: #dc2626;
+  --rose-bg: rgba(239, 68, 68, 0.12);
+  --rose-border: rgba(239, 68, 68, 0.3);
+
+  --closed-bg: #e2e8f0;
+  --closed-text: #334155;
+
+  --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.18);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

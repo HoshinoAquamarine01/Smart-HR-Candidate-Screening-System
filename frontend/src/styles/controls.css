@@ -1,0 +1,224 @@
+/* Interactive Controls — Buttons, Inputs, Selects & Dropdowns */
+.sh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.sh-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sh-btn-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.25px;
+  padding: 7px 14px;
+}
+
+.sh-btn-primary {
+  background: var(--brand-primary);
+  color: #ffffff;
+}
+
+.sh-btn-primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+
+.sh-btn-secondary {
+  background: var(--bg-elevated);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+.sh-btn-secondary:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.sh-btn-cyan {
+  background: var(--ai-cyan-bg);
+  border-color: var(--ai-cyan-border);
+  color: var(--ai-cyan);
+}
+
+.sh-btn-cyan:hover:not(:disabled) {
+  background: rgba(6, 182, 212, 0.24);
+}
+
+.sh-btn-danger {
+  background: var(--rose);
+  color: #ffffff;
+}
+
+.sh-btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.sh-icon-box-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.sh-icon-box-btn:hover {
+  background: var(--bg-hover);
+}
+
+.sh-notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--brand-primary);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sh-profile-trigger {
+  height: 36px;
+  padding: 5px 9px 5px 7px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s ease;
+}
+
+.sh-profile-trigger:hover {
+  background: var(--bg-hover);
+}
+
+.sh-dropdown-wrap {
+  position: relative;
+}
+
+.sh-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 240px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  box-shadow: var(--shadow-modal);
+  padding: 8px;
+  z-index: 60;
+}
+
+.sh-dropdown-header {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--border-default);
+  margin-bottom: 6px;
+}
+
+.sh-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.sh-dropdown-item:hover {
+  background: var(--bg-hover);
+}
+
+.sh-dropdown-item.danger {
+  color: var(--rose);
+}
+
+.sh-input,
+.sh-select,
+.sh-textarea {
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sh-input:focus,
+.sh-select:focus,
+.sh-textarea:focus {
+  border-color: var(--brand-hover);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+}
+
+.sh-input {
+  height: 38px;
+  padding: 0 12px;
+}
+
+.sh-input::placeholder,
+.sh-textarea::placeholder {
+  color: var(--text-placeholder);
+}
+
+.sh-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sh-select {
+  height: 38px;
+  padding: 0 34px 0 12px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.sh-select-arrow {
+  position: absolute;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sh-textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 10px 13px;
+  resize: vertical;
+}
