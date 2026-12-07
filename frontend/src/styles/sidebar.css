@@ -1,0 +1,251 @@
+/* Sidebar Layout & Navigation */
+.sh-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--bg-canvas);
+}
+
+.sh-sidebar {
+  width: 256px;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+  transition: width 0.2s ease;
+  z-index: 30;
+}
+
+.sh-sidebar.collapsed {
+  width: 72px;
+}
+
+.sh-sidebar-top {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+}
+
+.sh-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+}
+
+.sh-sidebar.collapsed .sh-brand-row {
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.sh-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.sh-brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--brand-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sh-brand-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.15px;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.sh-icon-btn-ghost {
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.sh-icon-btn-ghost:hover {
+  background: var(--bg-hover);
+}
+
+.sh-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sh-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sh-sidebar.collapsed .sh-nav-item {
+  justify-content: center;
+  padding: 10px;
+}
+
+.sh-nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.sh-nav-item.active {
+  background: var(--bg-active-nav);
+  color: var(--text-active-nav);
+}
+
+.sh-nav-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sh-nav-section-divider {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sh-nav-section-label {
+  padding: 0 12px 2px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.sh-sidebar-footer {
+  border-top: 1px solid var(--border-default);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sh-user-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.sh-sidebar.collapsed .sh-user-card {
+  justify-content: center;
+  padding: 0;
+}
+
+.sh-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--text-active-nav);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sh-avatar-sm {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.sh-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sh-user-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sh-user-role {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.1px;
+  color: var(--text-secondary);
+}
+
+.sh-signout-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sh-sidebar.collapsed .sh-signout-btn {
+  justify-content: center;
+  padding: 8px;
+}
+
+.sh-signout-btn:hover {
+  background: var(--rose-bg);
+  color: var(--rose);
+}

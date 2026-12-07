@@ -23,6 +23,7 @@ import {
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { QueryApplicationDto } from './dto/query-application.dto';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto';
+import { applyLean } from '../../common/utils/query.util';
 
 @Injectable()
 export class ApplicationsService {
@@ -41,9 +42,7 @@ export class ApplicationsService {
     private readonly screeningResultsModel: Model<ScreeningResultsDocument>,
   ) {}
 
-  /**
-   * Retrieves applications with multi-faceted filtering, candidate search, and match score enrichment
-   */
+  
   async findAll(query: QueryApplicationDto) {
     const page = Math.max(1, query.page || 1);
     const limit = Math.max(1, Math.min(100, query.limit || 10));
@@ -73,7 +72,6 @@ export class ApplicationsService {
       filter.aiPipelineStatus = query.aiPipelineStatus;
     }
 
-    // Filter by candidate keyword search (name, email)
     if (query.search && query.search.trim() !== '') {
       const searchRegex = new RegExp(query.search.trim(), 'i');
       const matchingCandidates = await this.candidatesModel
@@ -85,7 +83,7 @@ export class ApplicationsService {
 
       const candidateIds = matchingCandidates.map((c) => c._id);
       if (filter.candidateId) {
-        // Intersect candidateId
+     
         if (!candidateIds.some((id) => id.toString() === filter.candidateId.toString())) {
           return { items: [], total: 0, page, limit, totalPages: 0 };
         }
@@ -96,20 +94,21 @@ export class ApplicationsService {
 
     const total = await this.applicationsModel.countDocuments(filter).exec();
 
-    const rawApps = await this.applicationsModel
-      .find(filter)
-      .populate('candidateId', 'fullName email phone currentTitle location anonymized')
-      .populate('jobId', 'title department location employmentType status')
-      .populate('cvId', 'fileName fileUrl fileSize parsedData')
-      .sort({ appliedAt: -1, createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .exec();
+    const rawApps = await applyLean(
+      this.applicationsModel
+        .find(filter)
+        .populate('candidateId', 'fullName email phone currentTitle location anonymized')
+        .populate('jobId', 'title department location employmentType status')
+        .populate('cvId', 'fileName fileUrl fileSize parsedData')
+        .sort({ appliedAt: -1, createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+    ).exec();
 
-    const appIds = rawApps.map((a) => a._id);
-    const screeningResults = await this.screeningResultsModel
-      .find({ applicationId: { $in: appIds } })
-      .exec();
+    const appIds = rawApps.map((a: any) => a._id);
+    const screeningResults = await applyLean(
+      this.screeningResultsModel.find({ applicationId: { $in: appIds } }),
+    ).exec();
 
     const items = rawApps.map((app) => {
       const scr = screeningResults.find(
@@ -151,7 +150,7 @@ export class ApplicationsService {
       };
     });
 
-    // Optional post-filter by minScore
+
     const filteredItems =
       typeof query.minScore === 'number'
         ? items.filter((item) => (item.matchScore || 0) >= query.minScore!)
@@ -166,9 +165,7 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Retrieves single application detail with populated relationships and full screening report
-   */
+ 
   async findOne(id: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(`Mã đơn ứng tuyển không hợp lệ: ${id}`);
@@ -206,9 +203,7 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Creates a new application with deduplication check (candidate cannot apply twice to the same job)
-   */
+ 
   async create(dto: CreateApplicationDto) {
     if (!Types.ObjectId.isValid(dto.candidateId)) {
       throw new BadRequestException(`Mã ứng viên không hợp lệ: ${dto.candidateId}`);
@@ -220,7 +215,7 @@ export class ApplicationsService {
       throw new BadRequestException(`Mã CV không hợp lệ: ${dto.cvId}`);
     }
 
-    // Verify entities exist
+  
     const [candidate, job, cv] = await Promise.all([
       this.candidatesModel.findById(dto.candidateId).exec(),
       this.jobsModel.findById(dto.jobId).exec(),
@@ -237,7 +232,7 @@ export class ApplicationsService {
       throw new NotFoundException(`Không tìm thấy hồ sơ CV: ${dto.cvId}`);
     }
 
-    // Deduplication check: check if already applied
+   
     const existing = await this.applicationsModel
       .findOne({
         candidateId: new Types.ObjectId(dto.candidateId),
@@ -276,12 +271,7 @@ export class ApplicationsService {
     return application;
   }
 
-  /**
-   * Updates candidate status in Kanban pipeline ([FR-CAND-03])
-   * Supports dragging and dropping candidate cards across Kanban columns:
-   * NEW -> SCREENING -> SHORTLISTED -> INTERVIEW -> OFFER -> HIRED / REJECTED
-   * Endpoint: PATCH /api/v1/applications/:id/status
-   */
+ 
   async updateStatus(id: string, dto: UpdateApplicationStatusDto) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(`Mã đơn ứng tuyển không hợp lệ: ${id}`);
@@ -295,7 +285,7 @@ export class ApplicationsService {
     const previousStatus = application.candidateStatus;
     const newStatus = dto.status;
 
-    // Record decision audit trail
+ 
     const existingDecision = application.recruiterDecision || {};
     const existingHistory = Array.isArray(existingDecision.history) ? existingDecision.history : [];
 
@@ -339,10 +329,7 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Generates Kanban Board structure grouped by CandidateStatus columns
-   * Ready for direct frontend rendering with drag-and-drop support
-   */
+  
   async getKanbanBoard(jobId?: string) {
     const filter: Record<string, any> = {};
     if (jobId) {
@@ -352,18 +339,19 @@ export class ApplicationsService {
       filter.jobId = new Types.ObjectId(jobId);
     }
 
-    const applications = await this.applicationsModel
-      .find(filter)
-      .populate('candidateId', 'fullName email phone currentTitle anonymized')
-      .populate('jobId', 'title department')
-      .populate('cvId', 'fileName fileUrl')
-      .sort({ appliedAt: -1 })
-      .exec();
+    const applications = await applyLean(
+      this.applicationsModel
+        .find(filter)
+        .populate('candidateId', 'fullName email phone currentTitle anonymized')
+        .populate('jobId', 'title department')
+        .populate('cvId', 'fileName fileUrl')
+        .sort({ appliedAt: -1 }),
+    ).exec();
 
-    const appIds = applications.map((a) => a._id);
-    const screeningResults = await this.screeningResultsModel
-      .find({ applicationId: { $in: appIds } })
-      .exec();
+    const appIds = applications.map((a: any) => a._id);
+    const screeningResults = await applyLean(
+      this.screeningResultsModel.find({ applicationId: { $in: appIds } }),
+    ).exec();
 
     const scoreMap = new Map<string, number>();
     for (const scr of screeningResults) {
@@ -449,9 +437,7 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Deletes an application and cleans up associated screening result
-   */
+  
   async remove(id: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(`Mã đơn ứng tuyển không hợp lệ: ${id}`);
@@ -462,7 +448,7 @@ export class ApplicationsService {
       throw new NotFoundException(`Không tìm thấy đơn ứng tuyển: ${id}`);
     }
 
-    // Cascade delete screening result
+    
     await this.screeningResultsModel.deleteMany({ applicationId: application._id }).exec();
 
     this.logger.log(`Deleted application ${id} and associated screening results`);

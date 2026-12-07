@@ -20,6 +20,26 @@ export interface SkillMatchResult {
 @Injectable()
 export class SkillTaxonomyService {
   private readonly logger = new Logger(SkillTaxonomyService.name);
+  private readonly aliasLookupMap = new Map<string, SkillEntry>();
+
+  constructor() {
+    this.initTaxonomyIndex();
+  }
+
+  private initTaxonomyIndex(): void {
+    for (const entry of this.taxonomy) {
+      const normStandard = this.normalizeSkillName(entry.standardName);
+      if (normStandard) {
+        this.aliasLookupMap.set(normStandard, entry);
+      }
+      for (const alias of entry.aliases) {
+        const normAlias = this.normalizeSkillName(alias);
+        if (normAlias) {
+          this.aliasLookupMap.set(normAlias, entry);
+        }
+      }
+    }
+  }
 
 
   private readonly taxonomy: SkillEntry[] = [
@@ -272,18 +292,7 @@ export class SkillTaxonomyService {
   findTaxonomyEntry(skillName: string): SkillEntry | null {
     const norm = this.normalizeSkillName(skillName);
     if (!norm) return null;
-
-    for (const entry of this.taxonomy) {
-      if (this.normalizeSkillName(entry.standardName) === norm) {
-        return entry;
-      }
-      for (const alias of entry.aliases) {
-        if (this.normalizeSkillName(alias) === norm) {
-          return entry;
-        }
-      }
-    }
-    return null;
+    return this.aliasLookupMap.get(norm) || null;
   }
 
 

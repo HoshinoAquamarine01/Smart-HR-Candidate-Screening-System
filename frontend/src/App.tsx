@@ -1,29 +1,105 @@
-import { useState } from 'react';
-import { Header } from './components/common/Header.tsx';
-import { Sidebar } from './components/common/Sidebar.tsx';
-import { HRDashboard } from './components/dashboard/HRDashboard.tsx';
-import { CvUploadModal } from './components/cv-upload/CvUploadModal.tsx';
-import { InterviewQuestionList } from './components/interview/InterviewQuestionList.tsx';
-import { TechnicalTestView } from './components/interview/TechnicalTestView.tsx';
-import { AppProvider } from './context/AppContext.tsx';
-import './App.css';
+import { AppProvider } from './context/AppContext';
+import { useRouter } from './hooks/useRouter';
+import { AppShell } from './components/layout/AppShell';
+import { JobsListPage } from './pages/jobs/JobsListPage';
+import { JobBuilderPage } from './pages/jobs/JobBuilderPage';
+import { JobDetailPage } from './pages/jobs/JobDetailPage';
+import { HRDashboard } from './components/dashboard/HRDashboard';
+import { CvUploadModal } from './components/cv-upload/CvUploadModal';
+import { InterviewQuestionList } from './components/interview/InterviewQuestionList';
+import { TechnicalTestView } from './components/interview/TechnicalTestView';
+
+const PLACEHOLDER_META: Record<string, { title: string; subtitle: string }> = {
+  '/candidates': {
+    title: 'Candidates Directory',
+    subtitle: 'Searchable 360° candidate profiles with Blind Hiring controls (coming in next sprint).',
+  },
+  '/screening': {
+    title: 'AI Screening Console',
+    subtitle: 'Single CV-to-JD matching tester and ranked leaderboards (coming in next sprint).',
+  },
+  '/pipeline': {
+    title: 'Kanban Recruitment Pipeline',
+    subtitle: '7-column drag-and-drop application workflow (coming in next sprint).',
+  },
+  '/analytics': {
+    title: 'Talent Analytics & Insights',
+    subtitle: 'Executive recruitment KPIs, score distributions, and Top 5 Skill Gaps.',
+  },
+  '/admin/users': {
+    title: 'Users & Role-Based Access',
+    subtitle: 'Manage workspace members across ADMIN, HR_MANAGER, RECRUITER, and HIRING_MANAGER.',
+  },
+  '/admin/ai-engine': {
+    title: 'AI Engine Monitor',
+    subtitle: 'Live health and latency telemetry for Gemini, OpenAI, and Tesseract OCR.',
+  },
+  '/admin/audit-logs': {
+    title: 'System Audit Logs',
+    subtitle: 'Immutable log of logins, pipeline transitions, and PII access events.',
+  },
+};
 
 function AppContent() {
-  const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const { pathname, navigate } = useRouter();
+
+  const renderPage = () => {
+    if (pathname === '/jobs') {
+      return <JobsListPage onNavigate={navigate} />;
+    }
+    if (pathname === '/jobs/new') {
+      return <JobBuilderPage onNavigate={navigate} />;
+    }
+
+    const editMatch = pathname.match(/^\/jobs\/([^/]+)\/edit$/);
+    if (editMatch) {
+      return <JobBuilderPage jobId={decodeURIComponent(editMatch[1])} onNavigate={navigate} />;
+    }
+
+    const detailMatch = pathname.match(/^\/jobs\/([^/]+)$/);
+    if (detailMatch) {
+      return <JobDetailPage jobId={decodeURIComponent(detailMatch[1])} onNavigate={navigate} />;
+    }
+
+    if (pathname === '/dashboard') {
+      return <HRDashboard />;
+    }
+    if (pathname === '/cv-upload') {
+      return <CvUploadModal />;
+    }
+    if (pathname === '/interviews') {
+      return <InterviewQuestionList />;
+    }
+    if (pathname === '/assessments') {
+      return <TechnicalTestView />;
+    }
+
+    const meta = PLACEHOLDER_META[pathname] || {
+      title: 'Workspace Module',
+      subtitle: 'This module shares the global Smart HR App Shell and will be connected next.',
+    };
+
+    return (
+      <div className="sh-empty">
+        <h1 className="sh-page-title" style={{ fontSize: 22 }}>
+          {meta.title}
+        </h1>
+        <p className="sh-page-subtitle">{meta.subtitle}</p>
+        <button
+          type="button"
+          className="sh-btn sh-btn-primary sh-btn-sm"
+          onClick={() => navigate('/jobs')}
+        >
+          Go to Open Requisitions (Jobs CRUD)
+        </button>
+      </div>
+    );
+  };
 
   return (
-    <div className="app-shell">
-      <Header />
-      <div className="app-main">
-        <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
-        <main className="app-content">
-          {activeTab === 'dashboard' && <HRDashboard />}
-          {activeTab === 'upload' && <CvUploadModal />}
-          {activeTab === 'interviews' && <InterviewQuestionList />}
-          {activeTab === 'assessments' && <TechnicalTestView />}
-        </main>
-      </div>
-    </div>
+    <AppShell currentPath={pathname} onNavigate={navigate}>
+      {renderPage()}
+    </AppShell>
   );
 }
 

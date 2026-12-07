@@ -1,0 +1,202 @@
+/* Status Pills, Skill Chips, Modals, Toasts & States */
+.sh-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.sh-status-pill.PUBLISHED,
+.sh-status-pill.HIRED {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+}
+
+.sh-status-pill.DRAFT,
+.sh-status-pill.SCREENING,
+.sh-status-pill.OFFER {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.sh-status-pill.CLOSED {
+  background: var(--closed-bg);
+  color: var(--closed-text);
+}
+
+.sh-status-pill.SHORTLISTED {
+  background: var(--ai-cyan-bg);
+  color: var(--ai-cyan);
+}
+
+.sh-status-pill.INTERVIEW {
+  background: var(--brand-soft);
+  color: var(--text-active-nav);
+}
+
+.sh-status-pill.REJECTED {
+  background: var(--rose-bg);
+  color: var(--rose);
+}
+
+.sh-status-pill.NEW {
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+}
+
+.sh-skills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.sh-skill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.1px;
+}
+
+.sh-skill-chip.cyan {
+  background: var(--ai-cyan-bg);
+  color: var(--ai-cyan);
+}
+
+.sh-skill-chip.indigo {
+  background: var(--brand-soft);
+  color: var(--text-active-nav);
+  padding: 4px 10px;
+}
+
+.sh-skill-remove {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.sh-skill-remove:hover {
+  opacity: 1;
+}
+
+.sh-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.sh-modal {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  box-shadow: var(--shadow-modal);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sh-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.sh-toast-stack {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 120;
+}
+
+.sh-toast {
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-card-solid);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-modal);
+}
+
+.sh-toast.success {
+  border-color: var(--emerald-border);
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--emerald);
+}
+
+.sh-toast.error {
+  border-color: var(--rose-border);
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--rose);
+}
+
+.sh-toast.info {
+  border-color: var(--ai-cyan-border);
+  background: rgba(6, 182, 212, 0.14);
+  color: var(--ai-cyan);
+}
+
+.sh-alert {
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--rose-border);
+  background: var(--rose-bg);
+  color: var(--rose);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.sh-empty {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+@keyframes sh-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+.sh-skeleton {
+  background: var(--bg-elevated);
+  border-radius: 8px;
+  animation: sh-pulse 1.4s ease-in-out infinite;
+}
