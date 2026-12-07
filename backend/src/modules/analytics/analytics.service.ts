@@ -239,7 +239,7 @@ export class AnalyticsService {
       .slice(0, 5);
 
   
-    // Pre-index screening score map for O(1) instant lookup (eliminating O(N x M) nested loop)
+    
     const screeningScoreLookup = new Map<string, number>();
     for (const s of screeningResults) {
       if (s.applicationId && typeof s.overallMatchScore === 'number') {

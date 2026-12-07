@@ -36,13 +36,11 @@ export class JobsService {
     private readonly aiService: AiService,
   ) {}
 
-  /**
-   * Creates a new job with AI-assisted criteria extraction and vector embedding
-   */
+ 
   async create(dto: CreateJobDto, userId?: string) {
     this.logger.log(`Creating new Job: "${dto.title}"`);
 
-    // 1. Extract criteria via AI if requested or not manually provided
+ 
     let extractedCriteria: JobExtractedCriteria;
     if (dto.autoExtract !== false || !dto.extractedCriteria) {
       this.logger.log('Executing AI Job Description parsing for structured criteria...');
@@ -73,13 +71,12 @@ export class JobsService {
       };
     }
 
-    // 2. Determine Scoring Weights according to Seniority Level preset or custom weights
+  
     const level: SeniorityLevel = (extractedCriteria.seniorityLevel as SeniorityLevel) || 'MIDDLE';
     const presetWeights = LEVEL_SCORING_WEIGHT_PRESETS[level] || LEVEL_SCORING_WEIGHT_PRESETS.MIDDLE;
 
     const scoringWeights = dto.scoringWeights || presetWeights;
 
-    // Normalize weights to sum exactly 1.0
     const sumW =
       (scoringWeights.w_skill || 0.4) +
       (scoringWeights.w_exp || 0.25) +
@@ -93,11 +90,11 @@ export class JobsService {
       w_semantic: Math.round(((scoringWeights.w_semantic || 0.2) / sumW) * 100) / 100,
     };
 
-    // 3. Generate Vector Embedding for Job Description
+   
     const textToEmbed = `${dto.title} ${extractedCriteria.requiredSkills.join(' ')} ${extractedCriteria.preferredSkills.join(' ')} ${dto.rawDescription.slice(0, 1500)}`;
     const embedding = await this.aiService.generateEmbedding(textToEmbed);
 
-    // 4. Save to Database
+   
     const createdJob = await this.jobsModel.create({
       title: dto.title.trim(),
       department: dto.department || 'Công nghệ thông tin',
@@ -114,9 +111,7 @@ export class JobsService {
     return createdJob;
   }
 
-  /**
-   * Preview AI extracted criteria from raw JD text without saving
-   */
+ 
   async parseJd(dto: ParseJdDto) {
     this.logger.log(`Parsing raw JD text preview for title: "${dto.jobTitle || 'N/A'}"`);
     const criteria = await this.aiService.extractJdCriteria(dto.rawDescription, dto.jobTitle);
@@ -130,9 +125,7 @@ export class JobsService {
     };
   }
 
-  /**
-   * Retrieves paginated list of jobs with filtering and applicant count
-   */
+  
   async findAll(query: QueryJobDto) {
     const page = Math.max(1, query.page || 1);
     const limit = Math.max(1, Math.min(50, query.limit || 10));
@@ -165,7 +158,7 @@ export class JobsService {
       this.jobsModel.countDocuments(filter).exec(),
     ]);
 
-    // Attach applicant count for each job
+   
     const jobIds = items.map((j: any) => j._id);
     const appCounts = await this.applicationsModel.aggregate([
       { $match: { jobId: { $in: jobIds } } },
@@ -194,9 +187,7 @@ export class JobsService {
     };
   }
 
-  /**
-   * Retrieves single job details with applicant pipeline statistics
-   */
+  
   async findOne(id: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(`ID tin tuyển dụng không hợp lệ: ${id}`);
@@ -207,7 +198,7 @@ export class JobsService {
       throw new NotFoundException(`Không tìm thấy tin tuyển dụng với ID: ${id}`);
     }
 
-    // Aggregate applicant stats
+    
     const pipelineStats = await this.applicationsModel.aggregate([
       { $match: { jobId: new Types.ObjectId(id) } },
       { $group: { _id: '$candidateStatus', count: { $sum: 1 } } },
@@ -239,9 +230,7 @@ export class JobsService {
     };
   }
 
-  /**
-   * Updates an existing job
-   */
+  
   async update(id: string, dto: UpdateJobDto, userId?: string) {
     const job = await this.jobsModel.findById(id).exec();
     if (!job) {
@@ -255,7 +244,7 @@ export class JobsService {
     if (dto.status) job.status = dto.status;
     if (dto.scoringWeights) job.scoringWeights = dto.scoringWeights;
 
-    // If rawDescription is updated and re-extract requested
+    
     if (dto.rawDescription && dto.rawDescription !== job.rawDescription) {
       job.rawDescription = dto.rawDescription;
       if (dto.reExtract !== false) {
@@ -270,7 +259,7 @@ export class JobsService {
           ...(dto.extractedCriteria || {}),
         };
 
-        // Regenerate embedding
+      
         const textToEmbed = `${job.title} ${(job.extractedCriteria.requiredSkills || []).join(' ')} ${job.rawDescription.slice(0, 1500)}`;
         job.embedding = await this.aiService.generateEmbedding(textToEmbed);
       }
@@ -289,9 +278,7 @@ export class JobsService {
     return job;
   }
 
-  /**
-   * Quick status transition
-   */
+  
   async updateStatus(id: string, status: JobStatus) {
     const job = await this.jobsModel.findById(id).exec();
     if (!job) {
@@ -306,9 +293,7 @@ export class JobsService {
     };
   }
 
-  /**
-   * Deletes or closes a job
-   */
+  
   async remove(id: string) {
     const job = await this.jobsModel.findById(id).exec();
     if (!job) {
@@ -317,7 +302,7 @@ export class JobsService {
 
     const appCount = await this.applicationsModel.countDocuments({ jobId: new Types.ObjectId(id) }).exec();
     if (appCount > 0) {
-      // Soft close if applicants exist
+      
       job.status = 'CLOSED';
       await job.save();
       return {

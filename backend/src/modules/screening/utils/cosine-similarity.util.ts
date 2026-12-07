@@ -11,7 +11,7 @@ export class CosineSimilarityUtil {
       return 0;
     }
 
-    // Fast-path: Identical reference
+
     if (vecA === vecB) {
       return 1.0;
     }

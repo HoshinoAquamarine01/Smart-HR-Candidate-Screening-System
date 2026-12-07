@@ -112,7 +112,7 @@ export class CandidatesService {
       this.candidatesModel.countDocuments(candidateFilter).exec(),
     ]);
 
-    // 4. Enrich each candidate with latest CV, Application status & Match score
+ 
     const candidateIds = candidates.map((c: any) => c._id);
 
     const [cvsList, appsList, screeningList] = await Promise.all([

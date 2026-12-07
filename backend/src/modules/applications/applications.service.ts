@@ -83,7 +83,7 @@ export class ApplicationsService {
 
       const candidateIds = matchingCandidates.map((c) => c._id);
       if (filter.candidateId) {
-        // Intersect candidateId
+     
         if (!candidateIds.some((id) => id.toString() === filter.candidateId.toString())) {
           return { items: [], total: 0, page, limit, totalPages: 0 };
         }
@@ -150,7 +150,7 @@ export class ApplicationsService {
       };
     });
 
-    // Optional post-filter by minScore
+
     const filteredItems =
       typeof query.minScore === 'number'
         ? items.filter((item) => (item.matchScore || 0) >= query.minScore!)
@@ -165,9 +165,7 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Retrieves single application detail with populated relationships and full screening report
-   */
+ 
   async findOne(id: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(`Mã đơn ứng tuyển không hợp lệ: ${id}`);
@@ -205,9 +203,7 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Creates a new application with deduplication check (candidate cannot apply twice to the same job)
-   */
+ 
   async create(dto: CreateApplicationDto) {
     if (!Types.ObjectId.isValid(dto.candidateId)) {
       throw new BadRequestException(`Mã ứng viên không hợp lệ: ${dto.candidateId}`);
@@ -219,7 +215,7 @@ export class ApplicationsService {
       throw new BadRequestException(`Mã CV không hợp lệ: ${dto.cvId}`);
     }
 
-    // Verify entities exist
+  
     const [candidate, job, cv] = await Promise.all([
       this.candidatesModel.findById(dto.candidateId).exec(),
       this.jobsModel.findById(dto.jobId).exec(),
@@ -236,7 +232,7 @@ export class ApplicationsService {
       throw new NotFoundException(`Không tìm thấy hồ sơ CV: ${dto.cvId}`);
     }
 
-    // Deduplication check: check if already applied
+   
     const existing = await this.applicationsModel
       .findOne({
         candidateId: new Types.ObjectId(dto.candidateId),
@@ -275,12 +271,7 @@ export class ApplicationsService {
     return application;
   }
 
-  /**
-   * Updates candidate status in Kanban pipeline ([FR-CAND-03])
-   * Supports dragging and dropping candidate cards across Kanban columns:
-   * NEW -> SCREENING -> SHORTLISTED -> INTERVIEW -> OFFER -> HIRED / REJECTED
-   * Endpoint: PATCH /api/v1/applications/:id/status
-   */
+ 
   async updateStatus(id: string, dto: UpdateApplicationStatusDto) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(`Mã đơn ứng tuyển không hợp lệ: ${id}`);
@@ -294,7 +285,7 @@ export class ApplicationsService {
     const previousStatus = application.candidateStatus;
     const newStatus = dto.status;
 
-    // Record decision audit trail
+ 
     const existingDecision = application.recruiterDecision || {};
     const existingHistory = Array.isArray(existingDecision.history) ? existingDecision.history : [];
 
@@ -338,10 +329,7 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Generates Kanban Board structure grouped by CandidateStatus columns
-   * Ready for direct frontend rendering with drag-and-drop support
-   */
+  
   async getKanbanBoard(jobId?: string) {
     const filter: Record<string, any> = {};
     if (jobId) {
@@ -449,9 +437,7 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Deletes an application and cleans up associated screening result
-   */
+  
   async remove(id: string) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(`Mã đơn ứng tuyển không hợp lệ: ${id}`);
@@ -462,7 +448,7 @@ export class ApplicationsService {
       throw new NotFoundException(`Không tìm thấy đơn ứng tuyển: ${id}`);
     }
 
-    // Cascade delete screening result
+    
     await this.screeningResultsModel.deleteMany({ applicationId: application._id }).exec();
 
     this.logger.log(`Deleted application ${id} and associated screening results`);
