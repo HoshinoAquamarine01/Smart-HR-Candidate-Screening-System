@@ -4,23 +4,18 @@ import { AppShell } from './components/layout/AppShell';
 import { JobsListPage } from './pages/jobs/JobsListPage';
 import { JobBuilderPage } from './pages/jobs/JobBuilderPage';
 import { JobDetailPage } from './pages/jobs/JobDetailPage';
+import { CandidatesPage } from './pages/candidates/CandidatesPage';
+import { CandidateDetailPage } from './pages/candidates/CandidateDetailPage';
+import { KanbanPipelinePage } from './pages/pipeline/KanbanPipelinePage';
 import { HRDashboard } from './components/dashboard/HRDashboard';
 import { CvUploadModal } from './components/cv-upload/CvUploadModal';
 import { InterviewQuestionList } from './components/interview/InterviewQuestionList';
 import { TechnicalTestView } from './components/interview/TechnicalTestView';
 
 const PLACEHOLDER_META: Record<string, { title: string; subtitle: string }> = {
-  '/candidates': {
-    title: 'Candidates Directory',
-    subtitle: 'Searchable 360° candidate profiles with Blind Hiring controls (coming in next sprint).',
-  },
   '/screening': {
     title: 'AI Screening Console',
     subtitle: 'Single CV-to-JD matching tester and ranked leaderboards (coming in next sprint).',
-  },
-  '/pipeline': {
-    title: 'Kanban Recruitment Pipeline',
-    subtitle: '7-column drag-and-drop application workflow (coming in next sprint).',
   },
   '/analytics': {
     title: 'Talent Analytics & Insights',
@@ -61,6 +56,24 @@ function AppContent() {
       return <JobDetailPage jobId={decodeURIComponent(detailMatch[1])} onNavigate={navigate} />;
     }
 
+    if (pathname === '/candidates') {
+      return <CandidatesPage onNavigate={navigate} />;
+    }
+
+    const candidateMatch = pathname.match(/^\/candidates\/([^/]+)$/);
+    if (candidateMatch) {
+      return (
+        <CandidateDetailPage
+          candidateId={decodeURIComponent(candidateMatch[1])}
+          onNavigate={navigate}
+        />
+      );
+    }
+
+    if (pathname === '/pipeline') {
+      return <KanbanPipelinePage onNavigate={navigate} />;
+    }
+
     if (pathname === '/dashboard') {
       return <HRDashboard />;
     }
@@ -85,13 +98,22 @@ function AppContent() {
           {meta.title}
         </h1>
         <p className="sh-page-subtitle">{meta.subtitle}</p>
-        <button
-          type="button"
-          className="sh-btn sh-btn-primary sh-btn-sm"
-          onClick={() => navigate('/jobs')}
-        >
-          Go to Open Requisitions (Jobs CRUD)
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            type="button"
+            className="sh-btn sh-btn-primary sh-btn-sm"
+            onClick={() => navigate('/candidates')}
+          >
+            Go to Candidates Directory
+          </button>
+          <button
+            type="button"
+            className="sh-btn sh-btn-secondary sh-btn-sm"
+            onClick={() => navigate('/jobs')}
+          >
+            Open Requisitions
+          </button>
+        </div>
       </div>
     );
   };
