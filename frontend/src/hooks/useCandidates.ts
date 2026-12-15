@@ -12,7 +12,7 @@ export function useCandidates() {
       setLoading(true);
       try {
         const data = await candidateService.getCandidates();
-        setCandidates(data);
+        setCandidates(Array.isArray(data) ? data : []);
       } catch (err: any) {
         setError(err.message || 'Failed to fetch candidates');
       } finally {
