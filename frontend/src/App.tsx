@@ -7,8 +7,9 @@ import { JobDetailPage } from './pages/jobs/JobDetailPage';
 import { CandidatesPage } from './pages/candidates/CandidatesPage';
 import { CandidateDetailPage } from './pages/candidates/CandidateDetailPage';
 import { KanbanPipelinePage } from './pages/pipeline/KanbanPipelinePage';
-import { HRDashboard } from './components/dashboard/HRDashboard';
-import { CvUploadModal } from './components/cv-upload/CvUploadModal';
+import { DashboardPage } from './pages/analytics/DashboardPage';
+import { AnalyticsPage } from './pages/analytics/AnalyticsPage';
+import { CvUploadPage } from './pages/cv/CvUploadPage';
 import { InterviewQuestionList } from './components/interview/InterviewQuestionList';
 import { TechnicalTestView } from './components/interview/TechnicalTestView';
 
@@ -16,10 +17,6 @@ const PLACEHOLDER_META: Record<string, { title: string; subtitle: string }> = {
   '/screening': {
     title: 'AI Screening Console',
     subtitle: 'Single CV-to-JD matching tester and ranked leaderboards (coming in next sprint).',
-  },
-  '/analytics': {
-    title: 'Talent Analytics & Insights',
-    subtitle: 'Executive recruitment KPIs, score distributions, and Top 5 Skill Gaps.',
   },
   '/admin/users': {
     title: 'Users & Role-Based Access',
@@ -75,10 +72,13 @@ function AppContent() {
     }
 
     if (pathname === '/dashboard') {
-      return <HRDashboard />;
+      return <DashboardPage onNavigate={navigate} />;
+    }
+    if (pathname === '/analytics') {
+      return <AnalyticsPage onNavigate={navigate} />;
     }
     if (pathname === '/cv-upload') {
-      return <CvUploadModal />;
+      return <CvUploadPage onNavigate={navigate} />;
     }
     if (pathname === '/interviews') {
       return <InterviewQuestionList />;

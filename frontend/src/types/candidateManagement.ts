@@ -50,6 +50,9 @@ export interface CandidateListItem {
     expScore: number;
     eduScore: number;
   } | null;
+  cvId?: string | null;
+  cvFileName?: string | null;
+  cvMimeType?: string | null;
   cvFileUrl: string | null;
   anonymized?: boolean;
   createdAt: string;
@@ -152,6 +155,10 @@ export interface CandidateDetailResponse {
     fileName: string;
     fileUrl: string;
     fileSize?: number;
+    mimeType?: string;
+    ocrText?: string;
+    extractorUsed?: string | null;
+    confidenceScore?: number | null;
     uploadedAt: string;
   }>;
   applications: CandidateDetailApplication[];
