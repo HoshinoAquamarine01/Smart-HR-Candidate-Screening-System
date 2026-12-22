@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useCandidatesDirectory } from '../../hooks/useCandidatesDirectory';
 import { CandidatesFilterBar } from '../../components/candidates/CandidatesFilterBar';
 import { CandidatesTable } from '../../components/candidates/CandidatesTable';
+import { CvQuickPreviewModal } from '../../components/cv/CvQuickPreviewModal';
 import {
   CreateCandidateModal,
   DeleteCandidateModal,
@@ -14,6 +15,7 @@ interface CandidatesPageProps {
 
 export const CandidatesPage: React.FC<CandidatesPageProps> = ({ onNavigate }) => {
   const dir = useCandidatesDirectory();
+  const [previewCandidateId, setPreviewCandidateId] = useState<string | null>(null);
 
   return (
     <>
@@ -143,11 +145,18 @@ export const CandidatesPage: React.FC<CandidatesPageProps> = ({ onNavigate }) =>
           totalPages={dir.totalPages}
           blindHiring={dir.blindHiring}
           onPageChange={dir.setPage}
+          onPreviewCv={setPreviewCandidateId}
           onInspect={(id) => onNavigate(`/candidates/${id}`)}
           onStatusChange={dir.handleStatusChange}
           onRequestDelete={dir.setDeleteTarget}
         />
       )}
+
+      <CvQuickPreviewModal
+        candidateId={previewCandidateId}
+        onClose={() => setPreviewCandidateId(null)}
+        onOpenFullProfile={(id) => onNavigate(`/candidates/${id}`)}
+      />
 
       <CreateCandidateModal
         open={dir.createOpen}

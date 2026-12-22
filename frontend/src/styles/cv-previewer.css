@@ -1,0 +1,285 @@
+/* CV Previewer & CV Upload Pipeline Styles */
+.sh-cv-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sh-cv-filename {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.sh-cv-version-select {
+  height: 30px;
+  font-size: 12px;
+  max-width: 240px;
+  padding: 0 24px 0 8px;
+}
+
+.sh-cv-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sh-cv-mode-group {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+.sh-cv-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sh-cv-mode-btn.active {
+  background: var(--brand-active-bg);
+  color: var(--brand-active-text);
+}
+
+.sh-cv-highlight-btn {
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sh-cv-highlight-btn.active {
+  background: var(--ai-cyan-bg);
+  color: var(--ai-cyan);
+  border-color: var(--ai-cyan-border);
+}
+
+.sh-cv-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sh-cv-zoom-reset {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  min-width: 42px;
+  cursor: pointer;
+}
+
+.sh-cv-expand-btn {
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sh-cv-paragraph {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.58;
+}
+
+.sh-cv-muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.sh-cv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sh-cv-exp-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.sh-cv-mark {
+  background: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.sh-cv-iframe {
+  width: 100%;
+  min-height: 540px;
+  height: 100%;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+.sh-cv-img-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: auto;
+  padding: 8px;
+}
+
+.sh-cv-img {
+  max-width: none;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+}
+
+.sh-cv-ocr-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sh-cv-ocr-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sh-cv-ocr-pre {
+  margin: 0;
+  padding: 16px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.6;
+  max-height: 520px;
+  overflow: auto;
+}
+
+.sh-cv-fullscreen-modal {
+  width: min(1120px, 94vw);
+  height: 90vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sh-cv-fullscreen-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.sh-cv-quick-modal {
+  width: min(920px, 94vw);
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sh-cv-quick-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-default);
+  background: var(--bg-sidebar);
+}
+
+.sh-cv-quick-content {
+  padding: 16px;
+  overflow: auto;
+  flex: 1;
+}
+
+/* CV Upload & OCR Pipeline */
+.sh-dropzone {
+  border: 1.5px dashed rgba(6, 182, 212, 0.55);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+}
+
+.sh-dropzone.dragging {
+  border-color: var(--ai-cyan);
+  background: var(--ai-cyan-bg);
+}
+
+.sh-dropzone-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background: var(--ai-cyan-bg);
+  border: 1px solid var(--ai-cyan-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sh-queue-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sh-queue-row:first-child {
+  border-top: none;
+}
+
+.sh-upload-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .sh-upload-split {
+    grid-template-columns: 1fr;
+  }
+}

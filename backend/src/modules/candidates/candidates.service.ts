@@ -154,9 +154,12 @@ export class CandidatesService {
       const screening = scoreMap.get(candIdStr);
 
       const parsedData = latestCv?.parsedData || {};
+      const parsedProfile = parsedData.profile || parsedData;
+      const rawSkills = parsedProfile.skills || {};
       const skills: string[] = [
-        ...((parsedData.skills?.technical as string[]) || []),
-        ...((parsedData.skills?.soft as string[]) || []),
+        ...((rawSkills.technical as string[]) || (rawSkills.technicalSkills as string[]) || []),
+        ...((rawSkills.soft as string[]) || (rawSkills.softSkills as string[]) || []),
+        ...((rawSkills.toolsAndPlatforms as string[]) || []),
       ];
 
       return {
@@ -166,10 +169,15 @@ export class CandidatesService {
         email: cand.email || '',
         phone: cand.phone || '',
         location: cand.location || '',
-        currentTitle: cand.currentTitle || (parsedData.personalInfo?.currentTitle as string) || 'Chuyên viên kỹ thuật',
-        summary: cand.summary || (parsedData.personalInfo?.summary as string) || '',
+        currentTitle: cand.currentTitle || (parsedProfile.personalInfo?.currentTitle as string) || 'Chuyên viên kỹ thuật',
+        summary: cand.summary || (parsedProfile.summary as string) || (parsedProfile.personalInfo?.summary as string) || '',
         skills: skills.length > 0 ? skills : ['JavaScript', 'TypeScript'],
-        totalYearsExperience: typeof parsedData.totalYearsExperience === 'number' ? parsedData.totalYearsExperience : 2,
+        totalYearsExperience:
+          typeof parsedProfile.totalYearsExperience === 'number'
+            ? parsedProfile.totalYearsExperience
+            : typeof parsedProfile.yearsOfExperience === 'number'
+              ? parsedProfile.yearsOfExperience
+              : 2,
         status: app?.candidateStatus || CandidateStatus.NEW,
         appliedJob: app?.jobId ? { id: app.jobId._id, title: app.jobId.title, department: app.jobId.department } : null,
         matchScore: screening ? screening.overallMatchScore : null,
@@ -180,6 +188,9 @@ export class CandidatesService {
               eduScore: screening.educationMatchScore,
             }
           : null,
+        cvId: latestCv?._id ? latestCv._id.toString() : null,
+        cvFileName: latestCv?.fileName || null,
+        cvMimeType: latestCv?.mimeType || null,
         cvFileUrl: latestCv?.fileUrl || null,
         createdAt: (cand as any).createdAt || new Date(),
       };
@@ -218,6 +229,14 @@ export class CandidatesService {
 
     const latestCv = cvs[0];
     const parsedData = latestCv?.parsedData || {};
+    const parsedProfile = parsedData.profile || parsedData;
+    const rawSkills = parsedProfile.skills || {};
+    const technicalSkills: string[] = [
+      ...((rawSkills.technical as string[]) || (rawSkills.technicalSkills as string[]) || []),
+      ...((rawSkills.toolsAndPlatforms as string[]) || []),
+    ];
+    const softSkills: string[] =
+      (rawSkills.soft as string[]) || (rawSkills.softSkills as string[]) || [];
 
     return {
       _id: candidate._id,
@@ -226,22 +245,30 @@ export class CandidatesService {
       email: candidate.email,
       phone: candidate.phone,
       location: candidate.location,
-      currentTitle: candidate.currentTitle || (parsedData.personalInfo?.currentTitle as string) || '',
-      summary: candidate.summary || (parsedData.personalInfo?.summary as string) || '',
+      currentTitle: candidate.currentTitle || (parsedProfile.personalInfo?.currentTitle as string) || '',
+      summary: candidate.summary || (parsedProfile.summary as string) || (parsedProfile.personalInfo?.summary as string) || '',
       anonymized: candidate.anonymized,
       parsedProfile: {
-        totalYearsExperience: parsedData.totalYearsExperience || 0,
-        skills: parsedData.skills || { technical: [], soft: [] },
-        workExperience: parsedData.workExperience || [],
-        projects: parsedData.projects || [],
-        education: parsedData.education || [],
-        certifications: parsedData.certifications || [],
+        totalYearsExperience:
+          parsedProfile.totalYearsExperience || parsedProfile.yearsOfExperience || 0,
+        skills: { technical: technicalSkills, soft: softSkills },
+        workExperience: parsedProfile.workExperience || [],
+        projects: parsedProfile.projects || [],
+        education: parsedProfile.education || [],
+        certifications: parsedProfile.certifications || [],
       },
       cvs: cvs.map((cv) => ({
         id: cv._id,
         fileName: cv.fileName,
         fileUrl: cv.fileUrl,
         fileSize: cv.fileSize,
+        mimeType: cv.mimeType || '',
+        ocrText:
+          cv.parsedData?.ocrMetadata?.cleanedText ||
+          cv.parsedData?.ocrMetadata?.rawText ||
+          '',
+        extractorUsed: cv.parsedData?.ocrMetadata?.extractorUsed || null,
+        confidenceScore: cv.parsedData?.ocrMetadata?.confidenceScore ?? null,
         uploadedAt: (cv as any).createdAt || new Date(),
       })),
       applications: applications.map((app) => {

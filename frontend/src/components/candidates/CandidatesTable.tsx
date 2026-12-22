@@ -14,6 +14,7 @@ interface CandidatesTableProps {
   totalPages: number;
   blindHiring: boolean;
   onPageChange: (nextPage: number) => void;
+  onPreviewCv: (candidateId: string) => void;
   onInspect: (candidateId: string) => void;
   onStatusChange: (candidate: CandidateListItem, nextStatus: ApplicationStage) => void;
   onRequestDelete: (candidate: CandidateListItem) => void;
@@ -27,6 +28,7 @@ export const CandidatesTable: React.FC<CandidatesTableProps> = ({
   totalPages,
   blindHiring,
   onPageChange,
+  onPreviewCv,
   onInspect,
   onStatusChange,
   onRequestDelete,
@@ -128,6 +130,13 @@ export const CandidatesTable: React.FC<CandidatesTableProps> = ({
 
                   <td className="sh-text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="sh-card-actions" style={{ justifyContent: 'flex-end' }}>
+                      <button
+                        type="button"
+                        className="sh-link-cyan"
+                        onClick={() => onPreviewCv(cand.id)}
+                      >
+                        Preview CV
+                      </button>
                       <button
                         type="button"
                         className="sh-link-cyan"
