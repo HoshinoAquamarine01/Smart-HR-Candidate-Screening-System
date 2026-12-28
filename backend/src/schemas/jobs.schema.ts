@@ -30,11 +30,15 @@ export class Jobs {
   @Prop({ type: [Number], default: [] })
   embedding: number[];
 
-  @Prop({ type: SchemaTypes.ObjectId, ref: User.name, required: true })
-  createdBy: Types.ObjectId;
+  @Prop({ type: SchemaTypes.ObjectId, ref: User.name, required: false })
+  createdBy?: Types.ObjectId;
 
   @Prop({ required: true, enum: ['DRAFT', 'PUBLISHED', 'CLOSED'], default: 'DRAFT' })
   status: string;
 }
 
 export const JobsSchema = SchemaFactory.createForClass(Jobs);
+
+// Performance Optimization Compound Indexes
+JobsSchema.index({ status: 1, createdAt: -1 });
+JobsSchema.index({ department: 1, status: 1 });

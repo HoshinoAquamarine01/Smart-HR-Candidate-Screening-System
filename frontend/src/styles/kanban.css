@@ -1,0 +1,118 @@
+/* 7-Column Kanban Pipeline Styles */
+.sh-kanban-board {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  width: 100%;
+}
+
+.sh-kanban-col {
+  width: 276px;
+  min-width: 276px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 460px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.sh-kanban-col.highlight {
+  border-color: var(--ai-cyan-border);
+}
+
+.sh-kanban-col.drag-over {
+  border-color: var(--brand-hover);
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.sh-kanban-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sh-kanban-col-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.sh-kanban-col-title.SHORTLISTED { color: var(--ai-cyan); }
+.sh-kanban-col-title.OFFER { color: var(--amber); }
+.sh-kanban-col-title.HIRED { color: var(--emerald); }
+.sh-kanban-col-title.REJECTED { color: var(--rose); }
+
+.sh-kanban-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sh-kanban-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: grab;
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.sh-kanban-card:hover {
+  border-color: var(--brand-hover);
+  box-shadow: var(--shadow-card);
+}
+
+.sh-kanban-card:active {
+  cursor: grabbing;
+  transform: rotate(1deg);
+}
+
+.sh-kanban-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sh-kanban-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.sh-kanban-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.sh-kanban-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}

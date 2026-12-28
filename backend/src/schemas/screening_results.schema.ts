@@ -43,3 +43,7 @@ export class ScreeningResults {
 }
 
 export const ScreeningResultsSchema = SchemaFactory.createForClass(ScreeningResults);
+
+
+ScreeningResultsSchema.index({ jobId: 1, overallMatchScore: -1 });
+ScreeningResultsSchema.index({ candidateId: 1, createdAt: -1 });

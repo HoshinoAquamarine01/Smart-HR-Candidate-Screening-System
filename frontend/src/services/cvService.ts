@@ -1,9 +1,13 @@
 import { fetchApi } from './api';
-import type { CvParseResponse } from '../types';
+import { cvPreviewService, type UploadedCvResult } from './cvPreviewService';
 
 export const cvService = {
-  async parseCv(formData: FormData): Promise<CvParseResponse> {
-    return fetchApi<CvParseResponse>('/cv/parse', {
+  async uploadAndParse(file: File): Promise<UploadedCvResult> {
+    return cvPreviewService.uploadCv(file);
+  },
+
+  async parseCv(formData: FormData): Promise<UploadedCvResult> {
+    return fetchApi<UploadedCvResult>('/cv/upload', {
       method: 'POST',
       body: formData,
     });
