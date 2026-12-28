@@ -14,13 +14,14 @@ export const AppShell: React.FC<AppShellProps> = ({
   onNavigate,
   children,
 }) => {
-  const { toasts, dismissToast, pushToast } = useApp();
+  const { isAuthenticated, clearAuthSession, toasts, dismissToast, pushToast } = useApp();
   const [signOutOpen, setSignOutOpen] = useState(false);
 
   const handleConfirmSignOut = () => {
-    localStorage.removeItem('smart_hr_token');
+    clearAuthSession();
     setSignOutOpen(false);
     pushToast('You have been signed out safely. Session cleared.', 'success');
+    onNavigate('/login');
   };
 
   return (
@@ -28,13 +29,13 @@ export const AppShell: React.FC<AppShellProps> = ({
       <Sidebar
         currentPath={currentPath}
         onNavigate={onNavigate}
-        onRequestSignOut={() => setSignOutOpen(true)}
+        onRequestSignOut={() => (isAuthenticated ? setSignOutOpen(true) : onNavigate('/login'))}
       />
 
       <div className="sh-main-col">
         <Topbar
           onNavigate={onNavigate}
-          onRequestSignOut={() => setSignOutOpen(true)}
+          onRequestSignOut={() => (isAuthenticated ? setSignOutOpen(true) : onNavigate('/login'))}
         />
         <main className="sh-content">{children}</main>
       </div>

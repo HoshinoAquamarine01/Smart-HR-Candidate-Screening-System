@@ -45,10 +45,16 @@ export class ScreeningService {
     };
 
    
+    let resolvedCandidateId: Types.ObjectId | null = null;
     if (dto.cvId && this.cvModel) {
       const cvDoc = await this.cvModel.findById(dto.cvId).exec();
-      if (cvDoc && cvDoc.parsedData) {
-        profileData = cvDoc.parsedData;
+      if (cvDoc) {
+        if (cvDoc.candidateId) {
+          resolvedCandidateId = cvDoc.candidateId as Types.ObjectId;
+        }
+        if (cvDoc.parsedData) {
+          profileData = cvDoc.parsedData.profile || cvDoc.parsedData;
+        }
       }
     }
 
@@ -111,7 +117,7 @@ export class ScreeningService {
       try {
         await this.screeningResultModel.findOneAndUpdate(
           {
-            candidateId: new Types.ObjectId(dto.cvId),
+            candidateId: resolvedCandidateId || new Types.ObjectId(dto.cvId),
             jobId: new Types.ObjectId(dto.jobId),
           },
           {
@@ -158,13 +164,14 @@ export class ScreeningService {
     const ranked: (MatchingResultDto & { candidateId: string; candidateName: string })[] = [];
 
     for (const cv of cvs) {
+      const parsed = cv.parsedData?.profile || cv.parsedData || {};
       const match = await this.matchScreening({
         cvId: cv._id.toString(),
         jobId: job._id.toString(),
-        candidateProfileData: cv.parsedData,
+        candidateProfileData: parsed,
       });
 
-      const candName = cv.parsedData?.personalInfo?.fullName || cv.fileName || 'Ứng viên ẩn danh';
+      const candName = parsed?.personalInfo?.fullName || cv.fileName || 'Ứng viên ẩn danh';
 
       ranked.push({
         ...match,

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useApp, type UserRole } from '../../context/AppContext';
-import searchIcon from '../../assets/icons/search.svg';
+import { TopbarGlobalSearch } from './TopbarGlobalSearch';
 import uploadCvIcon from '../../assets/icons/upload-cv.svg';
 import notificationsIcon from '../../assets/icons/notifications.svg';
 import themeIcon from '../../assets/icons/theme.svg';
@@ -14,62 +14,35 @@ interface TopbarProps {
 const ROLES: UserRole[] = ['RECRUITER', 'HR_MANAGER', 'HIRING_MANAGER', 'ADMIN'];
 
 export const Topbar: React.FC<TopbarProps> = ({ onNavigate, onRequestSignOut }) => {
-  const { user, setUserRole, theme, toggleTheme, globalSearch, setGlobalSearch, pushToast } = useApp();
+  const { user, isAuthenticated, setUserRole, theme, toggleTheme, pushToast } = useApp();
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const searchRef = useRef<HTMLInputElement>(null);
   const menuWrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchRef.current?.focus();
-      }
       if (e.key === 'Escape') {
         setProfileOpen(false);
         setNotifOpen(false);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
       if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) {
         setProfileOpen(false);
         setNotifOpen(false);
       }
     };
+    window.addEventListener('keydown', onKeyDown);
     document.addEventListener('mousedown', onClickOutside);
-    return () => document.removeEventListener('mousedown', onClickOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
   }, []);
-
-  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && globalSearch.trim()) {
-      onNavigate('/jobs');
-    }
-  };
 
   return (
     <header className="sh-topbar">
-      <div className="sh-search-wrap">
-        <span className="sh-search-icon">
-          <img src={searchIcon} alt="" width={18} height={18} />
-        </span>
-        <input
-          ref={searchRef}
-          type="text"
-          className="sh-search-input"
-          placeholder="Search candidates, jobs, or skills..."
-          value={globalSearch}
-          onChange={(e) => setGlobalSearch(e.target.value)}
-          onKeyDown={handleSearchKeyDown}
-          aria-label="Global search"
-        />
-        <span className="sh-kbd">⌘K</span>
-      </div>
+      <TopbarGlobalSearch onNavigate={onNavigate} />
 
       <div className="sh-topbar-actions" ref={menuWrapRef}>
         {user.role !== 'HIRING_MANAGER' && (
@@ -95,15 +68,15 @@ export const Topbar: React.FC<TopbarProps> = ({ onNavigate, onRequestSignOut }) 
             }}
           >
             <img src={notificationsIcon} alt="" width={18} height={18} />
-            <span className="sh-notif-badge">4</span>
+            <span className="sh-notif-badge">3</span>
           </button>
 
           {notifOpen && (
             <div className="sh-dropdown" style={{ minWidth: 300 }}>
               <div className="sh-dropdown-header">
-                <div style={{ fontWeight: 600, fontSize: 13 }}>AI Pipeline Activity</div>
+                <div style={{ fontWeight: 600, fontSize: 13 }}>AI Pipeline Services</div>
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                  Live OCR, JD Parsing & Hybrid Matching
+                  Connected NestJS REST Endpoints
                 </div>
               </div>
               <button
@@ -111,10 +84,10 @@ export const Topbar: React.FC<TopbarProps> = ({ onNavigate, onRequestSignOut }) 
                 className="sh-dropdown-item"
                 onClick={() => {
                   setNotifOpen(false);
-                  onNavigate('/jobs');
+                  onNavigate('/screening');
                 }}
               >
-                <span>Jobs AI Criteria Parser ready</span>
+                <span>Hybrid AI Screening Engine</span>
                 <span className="sh-status-pill PUBLISHED">LIVE</span>
               </button>
               <button
@@ -122,11 +95,22 @@ export const Topbar: React.FC<TopbarProps> = ({ onNavigate, onRequestSignOut }) 
                 className="sh-dropdown-item"
                 onClick={() => {
                   setNotifOpen(false);
-                  onNavigate('/cv-upload');
+                  onNavigate('/interviews');
                 }}
               >
-                <span>CV OCR & LLM Extractor</span>
+                <span>RAG Interview Generator</span>
                 <span className="sh-status-pill SHORTLISTED">READY</span>
+              </button>
+              <button
+                type="button"
+                className="sh-dropdown-item"
+                onClick={() => {
+                  setNotifOpen(false);
+                  onNavigate('/admin/ai-engine');
+                }}
+              >
+                <span>AI Engine Provider Telemetry</span>
+                <span className="sh-status-pill INTERVIEW">STATUS</span>
               </button>
             </div>
           )}
@@ -161,23 +145,15 @@ export const Topbar: React.FC<TopbarProps> = ({ onNavigate, onRequestSignOut }) 
               <div className="sh-dropdown-header">
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{user.fullName}</div>
                 <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{user.email}</div>
-                <div style={{ marginTop: 6 }}>
+                <div style={{ marginTop: 6, display: 'flex', gap: 6 }}>
                   <span className="sh-status-pill INTERVIEW">{user.role}</span>
+                  <span className={`sh-status-pill ${isAuthenticated ? 'HIRED' : 'NEW'}`}>
+                    {isAuthenticated ? 'JWT ACTIVE' : 'GUEST'}
+                  </span>
                 </div>
               </div>
 
-              <div
-                style={{
-                  padding: '4px 10px 6px',
-                  fontSize: 11,
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  color: 'var(--text-muted)',
-                  letterSpacing: '0.4px',
-                }}
-              >
-                Preview Role
-              </div>
+              <div className="sh-search-group-label">Preview Role</div>
               {ROLES.map((r) => (
                 <button
                   key={r}
@@ -194,22 +170,17 @@ export const Topbar: React.FC<TopbarProps> = ({ onNavigate, onRequestSignOut }) 
                 </button>
               ))}
 
-              <div
-                style={{
-                  borderTop: '1px solid var(--border-default)',
-                  margin: '6px 0',
-                }}
-              />
+              <div style={{ borderTop: '1px solid var(--border-default)', margin: '6px 0' }} />
 
               <button
                 type="button"
-                className="sh-dropdown-item danger"
+                className={`sh-dropdown-item${isAuthenticated ? ' danger' : ''}`}
                 onClick={() => {
                   setProfileOpen(false);
                   onRequestSignOut();
                 }}
               >
-                <span>Sign Out</span>
+                <span>{isAuthenticated ? 'Sign Out' : 'Sign In / Register'}</span>
               </button>
             </div>
           )}

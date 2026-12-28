@@ -52,7 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
   onRequestSignOut,
 }) => {
-  const { sidebarCollapsed, toggleSidebar, user } = useApp();
+  const { sidebarCollapsed, toggleSidebar, user, isAuthenticated } = useApp();
 
   const isActive = (item: NavItemConfig) => {
     if (item.matchPrefix) {
@@ -165,12 +165,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           className="sh-signout-btn"
           onClick={onRequestSignOut}
-          title="Sign Out"
+          title={isAuthenticated ? 'Sign Out' : 'Sign In'}
         >
           <span className="sh-nav-icon">
             <img src={signOutIcon} alt="" width={18} height={18} />
           </span>
-          {!sidebarCollapsed && <span>Sign Out</span>}
+          {!sidebarCollapsed && <span>{isAuthenticated ? 'Sign Out' : 'Sign In'}</span>}
         </button>
       </div>
     </aside>
